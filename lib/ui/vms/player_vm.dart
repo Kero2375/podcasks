@@ -167,7 +167,7 @@ class PlayerViewmodel extends Vm {
       }
 
       // finished episode
-      if (position.inSeconds == duration.inSeconds &&
+      if (position.inSeconds >= (duration.inSeconds - 0.2) &&
           duration != Duration.zero) {
         await saveTrack();
         // if there is something in queue
@@ -211,7 +211,7 @@ class PlayerViewmodel extends Vm {
         }
 
         // empty queue
-        await seekPosition(Duration.zero);
+        // await seekPosition(Duration.zero);
         await saveTrack();
         await pause();
         notifyListeners();
