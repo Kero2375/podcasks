@@ -2,5 +2,11 @@
   "downloads": "Descargas",
   "downloadsDir": "Carpeta de descargas",
   "selectDownloadsDir": "Elija una carpeta para buscar archivos MP3.",
-  "changeDownloadsDir": "Cambiar carpeta de descargas"
+  "changeDownloadsDir": "Cambiar carpeta de descargas",
+  "newThisWeek": "Novedades de la semana",
+  "seeAll": "Ver todos",
+  "inProgress": "En curso",
+  "upNext": "Siguiente",
+  "caughtUp": "Al día",
+  "playing": "Reproduciendo"
 }

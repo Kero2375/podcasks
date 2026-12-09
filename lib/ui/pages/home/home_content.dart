@@ -1,17 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:podcast_search/podcast_search.dart';
 import 'package:podcasks/manager/download_manager.dart';
 import 'package:podcasks/ui/common/episode_menu.dart';
 import 'package:podcasks/ui/common/home_episode_card.dart';
 import 'package:podcasks/ui/common/opml_utils.dart';
+import 'package:podcasks/ui/common/recent_episode_card.dart';
 import 'package:podcasks/ui/common/themes.dart';
+import 'package:podcasks/ui/pages/episode_page.dart';
 import 'package:podcasks/ui/pages/podcast/podcast_page.dart';
 import 'package:podcasks/ui/vms/episodes_home_vm.dart';
 import 'package:podcasks/ui/vms/home_vm.dart';
-import 'package:podcasks/ui/vms/list_vm.dart';
 import 'package:podcasks/ui/vms/listening_vm.dart';
 import 'package:podcasks/ui/vms/player_vm.dart';
-import 'package:podcasks/ui/vms/vm.dart';
 import 'package:podcasks/utils.dart';
 
 class HomeContentPage extends ConsumerStatefulWidget {
@@ -40,93 +41,223 @@ class _HomeContentPageState extends ConsumerState<HomeContentPage> {
       episodesVm.refreshHomeList(next);
     });
 
+    final isEmpty =
+        episodesVm.displayingEntries.isEmpty && episodesVm.recentReleases.isEmpty;
+
     return RefreshIndicator(
       onRefresh: () async {
         sync(ref);
         await Future.delayed(const Duration(seconds: 2));
       },
-      child: (episodesVm.displayingEpisodes.isEmpty)
+      child: isEmpty
           ? LayoutBuilder(
               builder: (BuildContext context, BoxConstraints constraints) =>
                   SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight + 1),
+                  constraints:
+                      BoxConstraints(minHeight: constraints.maxHeight + 1),
                   child: _welcomeContent(context, homeVm),
                 ),
               ),
             )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: _episodesList(episodesVm, dm, homeVm)),
-              ],
-            ),
+          : _homeScrollView(episodesVm, dm, homeVm),
     );
   }
 
-  Widget _episodesList(
-      EpisodesHomeViewmodel episodesVm, DownloadManager dm, HomeViewmodel homeVm) {
+  void _togglePlay(PlayerViewmodel playerVm, Episode ep, Podcast pod) {
+    if (playerVm.isPlaying(url: ep.contentUrl) ||
+        playerVm.isLoadingTrack(ep.contentUrl)) {
+      playerVm.pause();
+    } else {
+      playerVm.play(
+        track: ep,
+        pod: pod,
+        seekPos: true,
+      );
+    }
+  }
+
+  void _openMenu(
+    EpisodesHomeViewmodel episodesVm,
+    HomeViewmodel homeVm,
+    Episode ep,
+    Podcast pod,
+    Offset tapPosition,
+  ) {
+    final (episodeState, _) = episodesVm.getEpisodeState(ep);
+    showEpisodeMenu(
+      context: context,
+      value: episodeState,
+      vm: episodesVm,
+      dm: ref.read(downloadManager),
+      playerVm: ref.read(playerViewmodel),
+      ep: ep,
+      pd: pod,
+      tapPos: tapPosition,
+      homeVm: homeVm,
+    );
+  }
+
+  Widget _homeScrollView(
+    EpisodesHomeViewmodel episodesVm,
+    DownloadManager dm,
+    HomeViewmodel homeVm,
+  ) {
     final playerVm = ref.watch(playerViewmodel);
     final width = MediaQuery.of(context).size.width;
     final crossAxisCount = width > 900 ? 5 : width > 600 ? 3 : 2;
+    final recentReleases = episodesVm.recentReleases;
+    final entries = episodesVm.displayingEntries;
 
     return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       controller: episodesVm.controller,
       slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.all(12),
-          sliver: SliverGrid(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: crossAxisCount,
-              childAspectRatio: 0.7,
-              mainAxisSpacing: 8,
-              crossAxisSpacing: 8,
-            ),
-            delegate: SliverChildBuilderDelegate(
-              (context, index) {
-                final x = episodesVm.displayingEpisodes[index];
-                final state = episodesVm.getEpisodeState(x.$1);
-                return HomeEpisodeCard(
-                  episode: x.$1,
-                  podcast: x.$2,
-                  onCardTap: () => Navigator.pushNamed(context, PodcastPage.route,
-                      arguments: x.$2),
-                  onPlayTap: () {
-                    if (playerVm.state != UiState.loading) {
-                      playerVm.isPlaying(url: x.$1.contentUrl)
-                          ? playerVm.pause()
-                          : playerVm.play(
-                              track: x.$1,
-                              pod: x.$2,
-                              seekPos: true,
-                            );
-                    } else {
-                      playerVm.pause();
-                    }
-                  },
-                  onLongTap: (Offset tapPosition) {
-                    final (episodeState, remaining) =
-                        episodesVm.getEpisodeState(x.$1);
-                    showEpisodeMenu(
-                      context: context,
-                      value: episodeState,
-                      vm: episodesVm,
-                      dm: ref.read(downloadManager),
-                      playerVm: ref.read(playerViewmodel),
-                      ep: x.$1,
-                      pd: x.$2,
-                      tapPos: tapPosition,
-                      homeVm: homeVm,
-                    );
-                  },
-                  timeLeftOnEpisode: state.$1 == EpisodeState.finished ? null : state.$2 == null ? x.$1.duration?.toEnlapsed() : state.$2?.toEnlapsed(),
-                );
-              },
-              childCount: episodesVm.displayingEpisodes.length,
+        if (recentReleases.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 8, 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    context.l10n!.newThisWeek,
+                    style: textStyleHeader,
+                  ),
+                  TextButton(
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
+                    onPressed: () => homeVm.setPage(Pages.listening),
+                    child: Text(
+                      context.l10n!.seeAll,
+                      style: textStyleSmall.copyWith(
+                        color: Theme.of(context).colorScheme.primary,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 64,
+              child: ListView.separated(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                scrollDirection: Axis.horizontal,
+                itemCount: recentReleases.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 8),
+                itemBuilder: (context, index) {
+                  final (ep, pod) = recentReleases[index];
+                  final isPlaying = playerVm.isPlaying(url: ep.contentUrl);
+                  final isLoading = playerVm.isLoadingTrack(ep.contentUrl);
+                  return RecentEpisodeCard(
+                    episode: ep,
+                    podcast: pod,
+                    isPlaying: isPlaying,
+                    isLoading: isLoading,
+                    onCardTap: () async {
+                      await Navigator.pushNamed(
+                        context,
+                        EpisodePage.route,
+                        arguments: (ep, pod, true),
+                      );
+                      if (mounted) {
+                        episodesVm.refreshHomeList(ref.read(homeViewmodel));
+                        episodesVm.update();
+                      }
+                    },
+                    onPlayTap: () => _togglePlay(playerVm, ep, pod),
+                    onLongTap: (pos) =>
+                        _openMenu(episodesVm, homeVm, ep, pod, pos),
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+        if (entries.isNotEmpty) ...[
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                12,
+                recentReleases.isNotEmpty ? 16 : 12,
+                12,
+                8,
+              ),
+              child: Text(
+                context.l10n!.favourites,
+                style: textStyleHeader,
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            sliver: SliverGrid(
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: crossAxisCount,
+                childAspectRatio: 0.64,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+              ),
+              delegate: SliverChildBuilderDelegate(
+                (context, index) {
+                  final entry = entries[index];
+                  final isCurrentTrack =
+                      entry.episode.contentUrl != null &&
+                          playerVm.playing?.contentUrl ==
+                              entry.episode.contentUrl;
+                  final isPlaying =
+                      playerVm.isPlaying(url: entry.episode.contentUrl);
+                  final isLoading =
+                      playerVm.isLoadingTrack(entry.episode.contentUrl);
+
+                  Duration? liveRemaining;
+                  double? liveProgress;
+                  if (isCurrentTrack && playerVm.duration > Duration.zero) {
+                    final rem = playerVm.duration - playerVm.position;
+                    liveRemaining = rem > Duration.zero ? rem : Duration.zero;
+                    liveProgress = playerVm.percent.clamp(0.0, 1.0);
+                  }
+
+                  return HomeEpisodeCard(
+                    entry: entry,
+                    isPlaying: isPlaying,
+                    isLoading: isLoading,
+                    liveRemaining: liveRemaining,
+                    liveProgress: liveProgress,
+                    onCardTap: () async {
+                      await Navigator.pushNamed(
+                        context,
+                        PodcastPage.route,
+                        arguments: entry.podcast,
+                      );
+                      if (mounted) {
+                        episodesVm.refreshHomeList(ref.read(homeViewmodel));
+                        episodesVm.update();
+                      }
+                    },
+                    onPlayTap: () =>
+                        _togglePlay(playerVm, entry.episode, entry.podcast),
+                    onLongTap: (pos) => _openMenu(
+                      episodesVm,
+                      homeVm,
+                      entry.episode,
+                      entry.podcast,
+                      pos,
+                    ),
+                  );
+                },
+                childCount: entries.length,
+              ),
+            ),
+          ),
+        ],
         if (episodesVm.loadingMore)
           const SliverToBoxAdapter(
             child: Padding(

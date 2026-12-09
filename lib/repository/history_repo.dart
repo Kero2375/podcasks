@@ -6,6 +6,13 @@ import 'package:podcasks/locator.dart';
 import 'package:podcasks/repository/favourites_repo.dart';
 import 'package:podcasks/utils.dart';
 
+typedef TrackInfo = ({
+  Duration remaining,
+  Duration total,
+  bool finished,
+  DateTime lastPlayed,
+});
+
 abstract class HistoryRepo {
   Future<void> setPosition(
       Episode episode, Podcast podcast, Duration? remaining, Duration? duration);
@@ -13,6 +20,8 @@ abstract class HistoryRepo {
   Future<void> removeEpisode(Episode episode);
 
   (Duration, Duration, bool)? getPosition(Episode episode);
+
+  TrackInfo? getTrackInfo(Episode episode);
 
   // @Deprecated('Avoid fetching all saved episodes')
   Future<List<(Episode, Podcast)>> getAllSaved({int? limit});
@@ -50,7 +59,7 @@ class HistoryRepoIsar extends HistoryRepo {
   }
 
   @override
-  (Duration, Duration, bool)? getPosition(Episode episode) {
+  TrackInfo? getTrackInfo(Episode episode) {
     final id = _generateId(episode);
     final saved = isar?.saveTracks.getSync(id);
     if (saved != null && saved.position != null) {
@@ -58,9 +67,21 @@ class HistoryRepoIsar extends HistoryRepo {
       final total = Duration(seconds: saved.duration ?? 0);
       // If stored position is 0, it was explicitly marked as finished
       final finished = (saved.position == 0) || isFinished(remaining);
-      return (remaining, total, finished);
+      return (
+        remaining: remaining,
+        total: total,
+        finished: finished,
+        lastPlayed: saved.dateTime,
+      );
     }
     return null;
+  }
+
+  @override
+  (Duration, Duration, bool)? getPosition(Episode episode) {
+    final info = getTrackInfo(episode);
+    if (info == null) return null;
+    return (info.remaining, info.total, info.finished);
   }
 
   @override

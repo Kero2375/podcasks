@@ -11,6 +11,8 @@ import 'package:podcasks/repository/history_repo.dart';
 import 'package:podcasks/repository/queue_repo.dart';
 import 'package:podcasks/locator.dart';
 import 'package:podcasks/manager/audio_handler.dart';
+import 'package:podcasks/ui/vms/episodes_home_vm.dart';
+import 'package:podcasks/ui/vms/home_vm.dart';
 import 'package:podcasks/ui/vms/vm.dart';
 
 final playerViewmodel = ChangeNotifierProvider((ref) => PlayerViewmodel(ref));
@@ -39,6 +41,8 @@ class PlayerViewmodel extends Vm {
 
   Timer? _positionTimer;
   Timer? _saveTimer;
+  bool _lastPlayingState = false;
+  AudioProcessingState? _lastProcessingState;
 
   final HistoryRepo _historyRepo = locator.get<HistoryRepo>();
   final QueueRepo _queueRepo = locator.get<QueueRepo>();
@@ -59,18 +63,42 @@ class PlayerViewmodel extends Vm {
             if (ep != null) {
               _playing = ep;
               _playingPodcast = pod;
+              _refreshHomepage();
               notifyListeners();
             }
           }
+        } else {
+          // Duration or metadata updated for the active item
+          notifyListeners();
         }
       }
     });
 
-    audioHandler?.playbackState.listen((state) {
-      if (state.playing) {
+    audioHandler?.playbackState.listen((playback) async {
+      final isNowPlaying = playback.playing;
+      final procState = playback.processingState;
+      final playingChanged = isNowPlaying != _lastPlayingState;
+      final processingChanged = procState != _lastProcessingState;
+
+      _lastPlayingState = isNowPlaying;
+      _lastProcessingState = procState;
+
+      if (isNowPlaying) {
         _startSaveTimers();
+        if (playingChanged) {
+          await saveTrack();
+          _refreshHomepage();
+        }
       } else {
         _stopSaveTimers();
+        if (playingChanged) {
+          await saveTrack();
+          _refreshHomepage();
+        }
+      }
+
+      if (playingChanged || processingChanged) {
+        notifyListeners();
       }
     });
   }
@@ -84,11 +112,16 @@ class PlayerViewmodel extends Vm {
   }
 
   Future<void> play({Episode? track, Podcast? pod, bool seekPos = false}) async {
-    loading();
-    if (pod != null) {
-      if (track!.contentUrl != _playing?.contentUrl) {
-        await setupPlayer(track, pod);
-      }
+    if (pod != null && track != null && track.contentUrl != _playing?.contentUrl) {
+      // Persist progress of the previously active track before switching
+      await saveTrack();
+      _playingPodcast = pod;
+      _playing = track;
+      loading();
+      _refreshHomepage();
+      await setupPlayer(track, pod);
+    } else {
+      loading();
     }
 
     if (track != null && seekPos) {
@@ -106,7 +139,9 @@ class PlayerViewmodel extends Vm {
       }
     }
 
+    await saveTrack();
     audioHandler?.play();
+    _refreshHomepage();
     success();
   }
 
@@ -142,10 +177,11 @@ class PlayerViewmodel extends Vm {
   }
 
   Future<void> pause() async {
-    loading();
     _stopSaveTimers();
+    await saveTrack();
     await audioHandler?.pause();
     success();
+    _refreshHomepage();
   }
 
   bool isPlaying({String? url}) {
@@ -153,6 +189,14 @@ class PlayerViewmodel extends Vm {
       return (audioHandler?.playing == true && playing?.contentUrl == url);
     }
     return (audioHandler?.playing == true);
+  }
+
+  bool isLoadingTrack(String? url) {
+    if (url == null || playing?.contentUrl != url) return false;
+    final proc = audioHandler?.processingState;
+    return state == UiState.loading ||
+        proc == ProcessingState.loading ||
+        proc == ProcessingState.buffering;
   }
 
   Podcast? get playingPodcast => _playingPodcast;
@@ -170,6 +214,7 @@ class PlayerViewmodel extends Vm {
       if (position.inSeconds >= (duration.inSeconds - 0.2) &&
           duration != Duration.zero) {
         await saveTrack();
+        _refreshHomepage();
         // if there is something in queue
         final next = (await queue).firstOrNull;
         if (next != null) {
@@ -204,6 +249,7 @@ class PlayerViewmodel extends Vm {
           if (ep != null) {
             await saveTrack();
             await setupPlayer(ep, playingPodcast!);
+            await seekPosition(Duration.zero);
             await play();
             notifyListeners();
             return;
@@ -211,11 +257,22 @@ class PlayerViewmodel extends Vm {
         }
 
         // empty queue
-        // await seekPosition(Duration.zero);
         await saveTrack();
+        _refreshHomepage();
         await pause();
         notifyListeners();
       }
+    }
+  }
+
+  void _refreshHomepage() {
+    try {
+      final homeVm = ref.read(homeViewmodel);
+      final epVm = ref.read(episodesHomeViewmodel);
+      epVm.refreshHomeList(homeVm);
+      epVm.update();
+    } catch (e) {
+      log(e.toString());
     }
   }
 

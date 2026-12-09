@@ -801,6 +801,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Default (app internal)'**
   String get defaultPath;
+
+  /// No description provided for @newThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'New this week'**
+  String get newThisWeek;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @inProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'In progress'**
+  String get inProgress;
+
+  /// No description provided for @upNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Up next'**
+  String get upNext;
+
+  /// No description provided for @caughtUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Caught up'**
+  String get caughtUp;
+
+  /// No description provided for @playing.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing'**
+  String get playing;
 }
 
 class _AppLocalizationsDelegate

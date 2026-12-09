@@ -71,6 +71,7 @@ dependencies:
   cached_network_image: ^3.4.1
   device_info_plus: ^12.3.0
   flutter_native_splash: ^2.4.7
+  easy_image_viewer: ^1.5.1
 
 dev_dependencies:
   flutter_test:

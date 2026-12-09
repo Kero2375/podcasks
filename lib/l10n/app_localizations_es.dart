@@ -404,4 +404,22 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get defaultPath => 'Default (app internal)';
+
+  @override
+  String get newThisWeek => 'Novedades de la semana';
+
+  @override
+  String get seeAll => 'Ver todos';
+
+  @override
+  String get inProgress => 'En curso';
+
+  @override
+  String get upNext => 'Siguiente';
+
+  @override
+  String get caughtUp => 'Al día';
+
+  @override
+  String get playing => 'Reproduciendo';
 }

@@ -115,5 +115,11 @@
   "language": "Language",
   "storage": "Storage",
   "downloadDirectory": "Download Directory",
-  "defaultPath": "Default (app internal)"
+  "defaultPath": "Default (app internal)",
+  "newThisWeek": "New this week",
+  "seeAll": "See all",
+  "inProgress": "In progress",
+  "upNext": "Up next",
+  "caughtUp": "Caught up",
+  "playing": "Playing"
 }

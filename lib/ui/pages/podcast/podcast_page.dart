@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_image_viewer/easy_image_viewer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
@@ -222,13 +223,21 @@ class _PodcastPageState extends ConsumerState<PodcastPage> {
   }
 
   Widget _image(Podcast item) {
-    return Container(
-      margin: const EdgeInsets.all(16),
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(6)),
-      clipBehavior: Clip.hardEdge,
-      width: 120,
-      height: 120,
-      child: CachedNetworkImage(imageUrl: item.image ?? ''),
+    return InkWell(
+      onTap: () {
+        if (item.image != null) {
+          final imageProvider = Image.network(item.image!).image;
+          showImageViewer(context, imageProvider);
+        }
+      },
+      child: Container(
+        margin: const EdgeInsets.all(16),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(6)),
+        clipBehavior: Clip.hardEdge,
+        width: 120,
+        height: 120,
+        child: CachedNetworkImage(imageUrl: item.image ?? ''),
+      ),
     );
   }
 }

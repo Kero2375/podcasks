@@ -64,7 +64,8 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   Widget build(BuildContext context) {
     final homeVm = ref.watch(homeViewmodel);
-    final playerVm = ref.read(playerViewmodel);
+    final hasPlayingTrack =
+        ref.watch(playerViewmodel.select((vm) => vm.playing != null));
 
     final content = Column(
       children: [
@@ -79,7 +80,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             Pages.favourites => const SizedBox.shrink(),
           },
         ),
-        if (playerVm.playing != null)
+        if (hasPlayingTrack)
           const SizedBox(
             height: BottomPlayer.playerHeight,
           ),

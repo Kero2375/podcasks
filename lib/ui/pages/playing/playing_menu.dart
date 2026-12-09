@@ -91,10 +91,16 @@ class PlayingPopupMenu extends ConsumerWidget {
         await epVm.addToQueue(episode, podcast, context);
         break;
       case 3:
-        epVm.markAsFinished(episode, podcast, homeVm: homeVm);
+        await epVm.markAsFinished(episode, podcast, homeVm: homeVm);
+        final homeEpVm = ref.read(episodesHomeViewmodel);
+        homeEpVm.refreshHomeList(homeVm);
+        homeEpVm.update();
         break;
       case 4:
-        epVm.cancelProgress(episode, homeVm: homeVm);
+        await epVm.cancelProgress(episode, homeVm: homeVm);
+        final homeEpVm = ref.read(episodesHomeViewmodel);
+        homeEpVm.refreshHomeList(homeVm);
+        homeEpVm.update();
         break;
       case 5:
         if (episode != null) {

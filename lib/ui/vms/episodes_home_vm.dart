@@ -2,61 +2,68 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:podcast_search/podcast_search.dart';
 import 'package:podcasks/ui/vms/home_vm.dart';
 import 'package:podcasks/ui/vms/list_vm.dart';
+import 'package:podcasks/ui/vms/player_vm.dart';
+import 'package:podcasks/utils/home_episode_utils.dart';
 
-final episodesHomeViewmodel =
-    ChangeNotifierProvider((ref) => EpisodesHomeViewmodel());
+export 'package:podcasks/utils/home_episode_utils.dart'
+    show HomeCardStatus, HomePodcastEntry;
+
+final episodesHomeViewmodel = ChangeNotifierProvider(
+  (ref) => EpisodesHomeViewmodel(
+    getActiveEpisode: () {
+      final player = ref.read(playerViewmodel);
+      final ep = player.playing;
+      if (ep == null) return null;
+      final isActive =
+          player.isPlaying() || player.isLoadingTrack(ep.contentUrl);
+      return isActive ? ep : null;
+    },
+  ),
+);
 
 class EpisodesHomeViewmodel extends ListViewmodel {
-  EpisodesHomeViewmodel();
+  final Episode? Function()? _getActiveEpisode;
 
-  Episode getFirstUnfinishedEpisode(Podcast podcast) {
-    if (podcast.episodes.isEmpty) return Episode(guid: '', title: '', description: '', length: 0);
+  EpisodesHomeViewmodel({
+    super.historyRepo,
+    super.queueRepo,
+    Episode? Function()? getActiveEpisode,
+  }) : _getActiveEpisode = getActiveEpisode;
 
-    // Sort by date ascending (oldest first)
-    final sortedEpisodes = podcast.episodes.toList()
-      ..sort((a, b) =>
-          (a.publicationDate ?? DateTime.fromMillisecondsSinceEpoch(0)).compareTo(
-              b.publicationDate ?? DateTime.fromMillisecondsSinceEpoch(0)));
+  List<HomePodcastEntry> _homeEntries = [];
+  List<HomePodcastEntry> get homeEntries => _homeEntries;
 
-    int latestFinishedIndex = -1;
-    for (int i = 0; i < sortedEpisodes.length; i++) {
-      final ep = sortedEpisodes[i];
-      final (remaining, _, finished) =
-          historyRepo.getPosition(ep) ?? (null, null, false);
+  List<HomePodcastEntry> get displayingEntries =>
+      _homeEntries.take(displayingEpisodes.length).toList();
 
-      if (finished) {
-        latestFinishedIndex = i;
-      } else if (remaining != null && remaining.inSeconds > 0) {
-        // This one is started but not finished. Return it!
-        return ep;
-      }
-    }
+  List<(Episode, Podcast)> _recentReleases = [];
+  List<(Episode, Podcast)> get recentReleases => _recentReleases;
 
-    // If nothing is started, return the one after the latest finished
-    if (latestFinishedIndex + 1 < sortedEpisodes.length) {
-      return sortedEpisodes[latestFinishedIndex + 1];
-    }
+  void refreshFromFavourites(
+    List<Podcast> favourites, {
+    Episode? activeEpisode,
+  }) {
+    final effectiveActive = activeEpisode ?? _getActiveEpisode?.call();
+    _homeEntries = buildHomeEntries(
+      favourites,
+      historyRepo.getTrackInfo,
+      activeEpisode: effectiveActive,
+    );
+    _recentReleases = buildRecentReleases(
+      favourites,
+      historyRepo.getTrackInfo,
+    );
 
-    // If all finished, return the latest one (which is the last in sorted list)
-    return sortedEpisodes.last;
+    super.init(
+      _homeEntries.map((e) => (e.episode, e.podcast)).toList(),
+      maxItems: 30,
+    );
   }
 
   @override
   void refreshHomeList(HomeViewmodel homeVm) {
-    final favourites = homeVm.favourites;
-    final list = <(Episode, Podcast)>[];
-
-    for (Podcast p in favourites) {
-      if (p.episodes.isNotEmpty) {
-        list.add((getFirstUnfinishedEpisode(p), p));
-      }
-    }
-
-    super.init(list.toList(), maxItems: 30);
+    refreshFromFavourites(homeVm.favourites);
   }
-
-  // List<PodcastEntity> get podcastFilter => _podcastFilter;
-  // List<PodcastEntity> _podcastFilter = [];
 
   Podcast? tempPodcast;
 
@@ -64,9 +71,7 @@ class EpisodesHomeViewmodel extends ListViewmodel {
     if (podcast == null) return;
     loading();
     tempPodcast = podcast;
-    final episodes = tempPodcast?.episodes
-        .map((e) => (e, podcast))
-        .toList();
+    final episodes = tempPodcast?.episodes.map((e) => (e, podcast)).toList();
     await super.init(episodes, maxItems: maxItems);
     success();
   }
@@ -75,43 +80,13 @@ class EpisodesHomeViewmodel extends ListViewmodel {
   List<(Episode, Podcast)>? get episodes {
     final raw = super.episodes;
     if (raw == null) return null;
-
-    final filtered = raw.where(
-      (e) => tempPodcast == null || e.$2.url == tempPodcast?.url,
-    );
-
-    final seenGuids = <String>{};
-    final unique = <(Episode, Podcast)>[];
-
-    for (final item in filtered) {
-      if (!seenGuids.contains(item.$1.guid)) {
-        seenGuids.add(item.$1.guid);
-        unique.add(item);
-      }
-    }
-
-    return unique;
+    if (tempPodcast == null) return raw;
+    return raw.where((e) => e.$2.url == tempPodcast?.url).toList();
   }
 
   showListening(HomeViewmodel homeVm) async {
     tempPodcast = null;
-    // await homeVm.init();
     await super.init(episodes, maxItems: 30);
-    // try {
-    //   initEpisodesList();
-    // } catch (_) {}
     notifyListeners();
   }
-
-  // bool isInFilter(PodcastEntity p) {
-  //   return _podcastFilter.contains(p);
-  // }
-
-  // bool isFilterEmpty() {
-  //   return _podcastFilter.isEmpty;
-  // }
-
-  // bool isOfSize(int length) {
-  //   return _podcastFilter.length == length;
-  // }
 }

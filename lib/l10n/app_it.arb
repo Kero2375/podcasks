@@ -114,5 +114,11 @@
   "language": "Lingua",
   "storage": "Archiviazione",
   "downloadDirectory": "Cartella Download",
-  "defaultPath": "Predefinita (interna app)"
+  "defaultPath": "Predefinita (interna app)",
+  "newThisWeek": "Novità della settimana",
+  "seeAll": "Vedi tutti",
+  "inProgress": "In corso",
+  "upNext": "Prossimo",
+  "caughtUp": "In pari",
+  "playing": "In riproduzione"
 }

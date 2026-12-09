@@ -12,8 +12,12 @@ import 'package:podcasks/ui/vms/vm.dart';
 import 'package:podcasks/utils.dart';
 
 class ListViewmodel extends Vm {
-  final HistoryRepo historyRepo = locator.get<HistoryRepo>();
-  final QueueRepo _queueRepo = locator.get<QueueRepo>();
+  final HistoryRepo historyRepo;
+  final QueueRepo _queueRepo;
+
+  ListViewmodel({HistoryRepo? historyRepo, QueueRepo? queueRepo})
+      : historyRepo = historyRepo ?? locator.get<HistoryRepo>(),
+        _queueRepo = queueRepo ?? locator.get<QueueRepo>();
 
   int _maxItems = 20;
   int _page = 0;

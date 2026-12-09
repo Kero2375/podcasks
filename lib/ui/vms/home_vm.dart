@@ -15,6 +15,7 @@ import 'package:podcasks/ui/vms/episodes_home_vm.dart';
 import 'package:podcasks/locator.dart';
 import 'package:podcasks/repository/favourites_repo.dart';
 import 'package:podcasks/ui/vms/vm.dart';
+import 'package:podcasks/utils/home_episode_utils.dart';
 
 final homeViewmodel = ChangeNotifierProvider((ref) => HomeViewmodel(ref));
 
@@ -41,7 +42,7 @@ class HomeViewmodel extends Vm {
         unique[p.url!] = p;
       }
     }
-    return unique.values.toList().sorted(_sortPodcastsByEpisode);
+    return unique.values.toList().sorted(comparePodcastsByLatestEpisode);
   }
   List<Podcast> _favourites = [];
 
@@ -172,10 +173,3 @@ class HomeViewmodel extends Vm {
     // ref.read(episodesHomeViewmodel).update();
   }
 }
-
-int _sortPodcastsByEpisode(Podcast a, Podcast b) =>
-    a.episodes.isNotEmpty && b.episodes.isNotEmpty
-        ? b.episodes.firstOrNull!.publicationDate!
-            .compareTo(a.episodes.firstOrNull!.publicationDate!)
-        : 0;
-    // (a.title != null && b.title != null) ? a.title!.compareTo(b.title!) : 0;
