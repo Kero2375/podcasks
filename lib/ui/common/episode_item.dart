@@ -47,8 +47,15 @@ class _HomeEpisodeItemState extends ConsumerState<EpisodeItem> {
 
   @override
   Widget build(BuildContext context) {
-    ref.watch(playerViewmodel);
-    final (episodeState, remaining) = episodesVm.getEpisodeState(episode);
+    final playerVm = ref.watch(playerViewmodel);
+    final (episodeState, savedRemaining) = episodesVm.getEpisodeState(episode);
+    final isCurrentTrack = episode?.contentUrl != null &&
+        playerVm.playing?.contentUrl == episode?.contentUrl;
+    final isPlaying = playerVm.isPlaying(url: episode?.contentUrl) ||
+        playerVm.isLoadingTrack(episode?.contentUrl);
+    final remaining = (isCurrentTrack && playerVm.duration > Duration.zero)
+        ? (playerVm.duration - playerVm.position)
+        : savedRemaining;
 
     return InkWell(
       onTap: () => Navigator.pushNamed(context, EpisodePage.route,
@@ -95,9 +102,7 @@ class _HomeEpisodeItemState extends ConsumerState<EpisodeItem> {
                     episodeState: episodeState,
                     remaining: remaining,
                     padding: const EdgeInsets.only(bottom: 4),
-                    playing:
-                        ref.read(playerViewmodel).playing?.contentUrl ==
-                            episode?.contentUrl,
+                    playing: isPlaying,
                   ),
                   Text(
                     episode?.publicationDate?.toDate() ?? '',

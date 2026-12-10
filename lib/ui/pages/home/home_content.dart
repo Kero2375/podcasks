@@ -4,7 +4,7 @@ import 'package:podcast_search/podcast_search.dart';
 import 'package:podcasks/manager/download_manager.dart';
 import 'package:podcasks/ui/common/episode_menu.dart';
 import 'package:podcasks/ui/common/home_episode_card.dart';
-import 'package:podcasks/ui/common/opml_utils.dart';
+import 'package:podcasks/utils/opml_utils.dart';
 import 'package:podcasks/ui/common/recent_episode_card.dart';
 import 'package:podcasks/ui/common/themes.dart';
 import 'package:podcasks/ui/pages/episode_page.dart';

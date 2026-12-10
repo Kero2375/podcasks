@@ -8,9 +8,9 @@
   "cancelProgress": "Cancel progress",
   "follow": "Follow",
   "following": "{count, plural, =1{Following} other{Following}}",
-  "finished": "Finished",
+  "finished": "finished",
   "listening": "All",
-  "started": "Started",
+  "started": "started",
   "welcome": "welcome!",
   "notListeningMessage": "you're not listening to anything yet",
   "notFavouritesMessage": "you don't have favourites yet",
@@ -85,7 +85,7 @@
   "readMore": "read more",
   "added": "Added",
   "nothingToImport": "Nothing new to import",
-  "sync": "Sync",
+  "sync": "Refresh",
   "home": "Home",
   "explore": "Explore",
   "downloads": "Downloads",
@@ -118,8 +118,8 @@
   "defaultPath": "Default (app internal)",
   "newThisWeek": "New this week",
   "seeAll": "See all",
-  "inProgress": "In progress",
-  "upNext": "Up next",
-  "caughtUp": "Caught up",
-  "playing": "Playing"
+  "inProgress": "in progress",
+  "upNext": "up next",
+  "caughtUp": "caught up",
+  "playing": "playing"
 }

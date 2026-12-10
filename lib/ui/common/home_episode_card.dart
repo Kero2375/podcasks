@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:podcasks/ui/common/listening_tag.dart';
 import 'package:podcasks/ui/common/themes.dart';
 import 'package:podcasks/utils.dart';
 import 'package:podcasks/utils/home_episode_utils.dart';
@@ -151,14 +152,14 @@ class _StatusPill extends StatelessWidget {
     if (isPlaying) {
       bg = colorScheme.primary;
       fg = colorScheme.onPrimary;
-      icon = Icons.graphic_eq;
+      icon = Icons.headphones;
       label = l10n.playing;
     } else {
       switch (status) {
         case HomeCardStatus.ongoing:
           bg = colorScheme.primaryContainer.withAlpha(240);
           fg = colorScheme.onPrimaryContainer;
-          icon = Icons.timelapse_rounded;
+          icon = Icons.hourglass_empty_rounded;
           label = l10n.inProgress;
         case HomeCardStatus.upNext:
           bg = Colors.black.withAlpha(175);
@@ -173,31 +174,11 @@ class _StatusPill extends StatelessWidget {
       }
     }
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 12, color: fg),
-          const SizedBox(width: 4),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: textStyleSmall.copyWith(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: fg,
-              ),
-            ),
-          ),
-        ],
-      ),
+    return ListeningTagBadge(
+      backgroundColor: bg,
+      foregroundColor: fg,
+      icon: icon,
+      text: label,
     );
   }
 }
@@ -219,11 +200,13 @@ class _CaughtUpBody extends StatelessWidget {
           color: Theme.of(context).colorScheme.secondary.withAlpha(240),
         ),
         const SizedBox(width: 8),
-        Text(
-          podcastTitle,
-          maxLines: 3,
-          overflow: TextOverflow.ellipsis,
-          style: textStyleBody,
+        Flexible(
+          child: Text(
+            podcastTitle,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: textStyleBody,
+          ),
         ),
       ],
     );

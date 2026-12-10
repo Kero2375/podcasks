@@ -44,13 +44,13 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get finished => 'Ascoltato';
+  String get finished => 'ascoltato';
 
   @override
   String get listening => 'Tutti';
 
   @override
-  String get started => 'Iniziato';
+  String get started => 'iniziato';
 
   @override
   String get welcome => 'ciao!';
@@ -412,14 +412,14 @@ class AppLocalizationsIt extends AppLocalizations {
   String get seeAll => 'Vedi tutti';
 
   @override
-  String get inProgress => 'In corso';
+  String get inProgress => 'in corso';
 
   @override
-  String get upNext => 'Prossimo';
+  String get upNext => 'prossimo';
 
   @override
-  String get caughtUp => 'In pari';
+  String get caughtUp => 'in pari';
 
   @override
-  String get playing => 'In riproduzione';
+  String get playing => 'in riproduzione';
 }

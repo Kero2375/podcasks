@@ -5,7 +5,7 @@ import 'package:podcast_search/podcast_search.dart';
 import 'package:podcasks/locator.dart';
 import 'package:podcasks/repository/prefs_repo.dart';
 import 'package:podcasks/ui/common/app_bar.dart';
-import 'package:podcasks/ui/common/opml_utils.dart';
+import 'package:podcasks/utils/opml_utils.dart';
 import 'package:podcasks/ui/vms/settings_vm.dart';
 import 'package:podcasks/ui/vms/home_vm.dart';
 import 'package:podcasks/utils.dart';

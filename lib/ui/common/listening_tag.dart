@@ -22,58 +22,85 @@ class ListeningTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (episodeState == EpisodeState.finished) {
-      return tag(
-        Theme.of(context).colorScheme.onSurface.withAlpha(102),
-        context.l10n!.finished.toUpperCase(),
-        Icons.check,
-      );
-    } else if (playing) {
-      return tag(
-        Theme.of(context).colorScheme.primary.withAlpha(204),
-        remaining != null
+    final colorScheme = Theme.of(context).colorScheme;
+
+    if (playing) {
+      return ListeningTagBadge(
+        backgroundColor: colorScheme.primary,
+        foregroundColor: colorScheme.onPrimary,
+        icon: Icons.headphones,
+        text: remaining != null && remaining!.inSeconds > 0
             ? "-${parseRemainingTime(remaining!)}"
-            : context.l10n!.started.toUpperCase(),
-        // context.l10n!.listening.toUpperCase(),
-        Icons.music_note_outlined,
+            : context.l10n!.playing,
+        padding: padding,
+      );
+    } else if (episodeState == EpisodeState.finished) {
+      return ListeningTagBadge(
+        backgroundColor: colorScheme.secondaryContainer.withAlpha(240),
+        foregroundColor: colorScheme.onSecondaryContainer,
+        icon: Icons.check_rounded,
+        text: context.l10n!.finished,
+        padding: padding,
       );
     } else if (episodeState case EpisodeState.started) {
-      return tag(
-        Theme.of(context).colorScheme.onSurface.withAlpha(102),
-        remaining != null
+      return ListeningTagBadge(
+        backgroundColor: colorScheme.primaryContainer.withAlpha(240),
+        foregroundColor: colorScheme.onPrimaryContainer,
+        icon: Icons.hourglass_empty_rounded,
+        text: remaining != null && remaining!.inSeconds > 0
             ? "-${parseRemainingTime(remaining!)}"
-            : context.l10n!.started.toUpperCase(),
-        Icons.bookmark_outline,
+            : context.l10n!.inProgress,
+        padding: padding,
       );
     }
     return const SizedBox.shrink();
   }
+}
 
-  Padding tag(Color color, String text, IconData icon) {
+class ListeningTagBadge extends StatelessWidget {
+  final Color backgroundColor;
+  final Color foregroundColor;
+  final String text;
+  final IconData icon;
+  final EdgeInsets padding;
+
+  const ListeningTagBadge({
+    super.key,
+    required this.backgroundColor,
+    required this.foregroundColor,
+    required this.text,
+    required this.icon,
+    this.padding = EdgeInsets.zero,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Padding(
       padding: padding,
       child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(
-            color: color,
-          ),
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(6),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.start,
           children: [
+            Icon(icon, size: 12, color: foregroundColor),
             const SizedBox(width: 4),
-            Icon(icon, size: 15, color: color),
-            const SizedBox(width: 8),
             Flexible(
               child: Text(
                 text,
-                style: textStyleSmall.copyWith(color: color),
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                style: textStyleSmall.copyWith(
+                  height: 1.5,
+                  fontSize: 10,
+                  fontWeight: FontWeight.bold,
+                  color: foregroundColor,
+                ),
               ),
             ),
-            const SizedBox(width: 8),
           ],
         ),
       ),

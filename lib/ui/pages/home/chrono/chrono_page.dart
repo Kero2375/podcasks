@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:podcasks/manager/download_manager.dart';
 import 'package:podcasks/ui/common/divider.dart';
 import 'package:podcasks/ui/common/episode_item.dart';
-import 'package:podcasks/ui/common/opml_utils.dart';
+import 'package:podcasks/utils/opml_utils.dart';
 import 'package:podcasks/ui/common/themes.dart';
 import 'package:podcasks/ui/pages/home/home_content.dart';
 import 'package:podcasks/ui/vms/home_vm.dart';

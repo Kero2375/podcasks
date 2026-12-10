@@ -44,13 +44,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get finished => 'Finished';
+  String get finished => 'finished';
 
   @override
   String get listening => 'All';
 
   @override
-  String get started => 'Started';
+  String get started => 'started';
 
   @override
   String get welcome => 'welcome!';
@@ -300,7 +300,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nothingToImport => 'Nothing new to import';
 
   @override
-  String get sync => 'Sync';
+  String get sync => 'Refresh';
 
   @override
   String get home => 'Home';
@@ -412,14 +412,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get seeAll => 'See all';
 
   @override
-  String get inProgress => 'In progress';
+  String get inProgress => 'in progress';
 
   @override
-  String get upNext => 'Up next';
+  String get upNext => 'up next';
 
   @override
-  String get caughtUp => 'Caught up';
+  String get caughtUp => 'caught up';
 
   @override
-  String get playing => 'Playing';
+  String get playing => 'playing';
 }

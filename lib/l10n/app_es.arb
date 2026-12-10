@@ -5,8 +5,8 @@
   "changeDownloadsDir": "Cambiar carpeta de descargas",
   "newThisWeek": "Novedades de la semana",
   "seeAll": "Ver todos",
-  "inProgress": "En curso",
-  "upNext": "Siguiente",
-  "caughtUp": "Al día",
-  "playing": "Reproduciendo"
+  "inProgress": "en curso",
+  "upNext": "siguiente",
+  "caughtUp": "al día",
+  "playing": "reproduciendo"
 }

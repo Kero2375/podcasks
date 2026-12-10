@@ -157,7 +157,7 @@ abstract class AppLocalizations {
   /// No description provided for @finished.
   ///
   /// In en, this message translates to:
-  /// **'Finished'**
+  /// **'finished'**
   String get finished;
 
   /// No description provided for @listening.
@@ -169,7 +169,7 @@ abstract class AppLocalizations {
   /// No description provided for @started.
   ///
   /// In en, this message translates to:
-  /// **'Started'**
+  /// **'started'**
   String get started;
 
   /// No description provided for @welcome.
@@ -619,7 +619,7 @@ abstract class AppLocalizations {
   /// No description provided for @sync.
   ///
   /// In en, this message translates to:
-  /// **'Sync'**
+  /// **'Refresh'**
   String get sync;
 
   /// No description provided for @home.
@@ -817,25 +817,25 @@ abstract class AppLocalizations {
   /// No description provided for @inProgress.
   ///
   /// In en, this message translates to:
-  /// **'In progress'**
+  /// **'in progress'**
   String get inProgress;
 
   /// No description provided for @upNext.
   ///
   /// In en, this message translates to:
-  /// **'Up next'**
+  /// **'up next'**
   String get upNext;
 
   /// No description provided for @caughtUp.
   ///
   /// In en, this message translates to:
-  /// **'Caught up'**
+  /// **'caught up'**
   String get caughtUp;
 
   /// No description provided for @playing.
   ///
   /// In en, this message translates to:
-  /// **'Playing'**
+  /// **'playing'**
   String get playing;
 }
 
