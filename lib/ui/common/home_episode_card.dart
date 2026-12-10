@@ -209,13 +209,19 @@ class _CaughtUpBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
+    return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisAlignment: MainAxisAlignment.start,
       children: [
+        Icon(
+          Icons.verified_rounded,
+          size: 18,
+          color: Theme.of(context).colorScheme.secondary.withAlpha(240),
+        ),
+        const SizedBox(width: 8),
         Text(
           podcastTitle,
-          maxLines: 2,
+          maxLines: 3,
           overflow: TextOverflow.ellipsis,
           style: textStyleBody,
         ),
